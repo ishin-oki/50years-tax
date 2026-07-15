@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>固定資産税シミュレーター｜イシンホーム沖縄店（株式会社沖愛ビルド）</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#ffffff; --charcoal:#666666; --blue:#005bac; --turquoise:#00afb2; --gold:#e8a113;
+  --tint-blue:rgba(0,91,172,.05); --tint-tq:rgba(0,175,178,.08); --tint-gold:rgba(232,161,19,.08);
+  --line-c:rgba(102,102,102,.25); --line-f:rgba(102,102,102,.12);
+  --fh:"Shippori Mincho B1","Hiragino Mincho ProN",serif;
+  --fb:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+  --fa:"Cormorant Garamond",serif;
+  --radius:6px; --shadow:0 2px 12px rgba(0,0,0,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fb);color:var(--charcoal);background:var(--white);line-height:1.8;font-size:14px}
+
+/* ロゴ */
+.logo-lock{display:flex;align-items:center;justify-content:center}
+.logo-lock img{height:36px;width:auto;display:block}
+
+/* ヘッダー */
+.app-header{border-bottom:1px solid var(--line-c);padding:26px 20px 20px;text-align:center}
+.app-header .en{font-family:var(--fa);font-style:italic;font-size:15px;letter-spacing:.14em;color:var(--turquoise);margin-top:12px}
+.app-header h1{font-family:var(--fh);color:var(--blue);font-size:clamp(20px,4vw,26px);font-weight:500;letter-spacing:.12em;margin-top:2px}
+.app-header .sub{font-size:12px;margin-top:6px;max-width:640px;margin-left:auto;margin-right:auto}
+
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 130px}
+
+/* 顧客情報 */
+.customer{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:var(--tint-blue);border-radius:var(--radius);padding:14px 18px;margin-bottom:30px}
+.customer .field{display:flex;flex-direction:column;gap:2px}
+.customer label{font-size:11px;letter-spacing:.1em}
+.customer input{font-family:var(--fb);font-size:15px;border:none;border-bottom:1px solid rgba(102,102,102,.4);background:transparent;padding:3px 6px;color:#333;min-width:140px}
+.customer input:focus{outline:none;border-bottom-color:var(--turquoise)}
+
+/* セクション */
+.sec{border:1px solid var(--line-c);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:30px;overflow:hidden}
+.sec-head{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line-c)}
+.sec-head h2{font-family:var(--fh);font-size:16px;font-weight:500;color:var(--blue);letter-spacing:.08em}
+.sec-head .step{font-family:var(--fa);font-style:italic;font-size:19px;color:var(--turquoise)}
+.sec-head .note{font-size:11px;margin-top:1px;letter-spacing:0}
+.sec-body{padding:22px 20px}
+
+/* 入力 */
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:24px 30px}
+.inputs .full{grid-column:1/-1}
+@media(max-width:700px){.inputs{grid-template-columns:1fr}}
+.field-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.field-row .lb{font-size:13px;color:#444}
+.field-row .lb small{display:block;font-size:10.5px;color:rgba(102,102,102,.8)}
+.field-row .val{display:flex;align-items:baseline;gap:4px}
+.field-row .val input{width:88px;text-align:right;font-size:17px;font-weight:700;color:var(--blue);border:none;border-bottom:1px solid rgba(102,102,102,.35);background:transparent;padding:2px 4px;font-variant-numeric:tabular-nums;font-family:var(--fb)}
+.field-row .val input:focus{outline:none;border-bottom-color:var(--turquoise)}
+.field-row .val .unit{font-size:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:rgba(102,102,102,.25);border-radius:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;transition:transform .12s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold);border:none;cursor:pointer}
+.assump{background:var(--tint-blue);border-radius:var(--radius);padding:12px 16px;font-size:11.5px;line-height:1.9;margin-top:4px}
+.assump b{color:var(--blue);font-weight:700}
+.chk{display:flex;align-items:flex-start;gap:10px;background:var(--tint-tq);border:1px solid rgba(0,175,178,.28);border-radius:var(--radius);padding:14px 16px;cursor:pointer}
+.chk input{accent-color:var(--turquoise);width:17px;height:17px;margin-top:3px;flex:0 0 auto;cursor:pointer}
+.chk .t{font-size:12.5px;line-height:1.7}
+.chk .t b{color:var(--turquoise);font-weight:700}
+
+/* 総額ヒーロー */
+.hero{border:2px solid var(--blue);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:20px}
+.hero .cap{font-size:12px;letter-spacing:.12em}
+.hero .v{font-family:var(--fb);font-size:clamp(38px,9vw,60px);font-weight:700;color:var(--gold);line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .v .u{font-size:20px;font-weight:700;margin-left:4px}
+.hero .split{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+.hero .split .k{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:0 0 auto}
+.sw.b{background:var(--turquoise)} .sw.l{background:var(--gold)}
+.hero .split b{font-variant-numeric:tabular-nums}
+
+/* 年度カード */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line-c);border-left:3px solid var(--turquoise);border-radius:var(--radius);padding:14px 16px}
+.card.gold{border-left-color:var(--gold)}
+.card.plain{border-left-color:rgba(102,102,102,.3)}
+.card .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.card .yr{font-size:12px;font-weight:700;color:var(--blue)}
+.card .tag{font-size:9.5px;letter-spacing:.04em;border-radius:3px;padding:1px 7px;white-space:nowrap}
+.tag.tq{background:var(--tint-tq);color:var(--turquoise);border:1px solid rgba(0,175,178,.35)}
+.tag.gd{background:var(--tint-gold);color:#8a6200;border:1px solid rgba(232,161,19,.4)}
+.tag.gy{background:rgba(102,102,102,.07);color:var(--charcoal);border:1px solid rgba(102,102,102,.22)}
+.card .amt{font-size:24px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1.35}
+.card .amt small{font-size:12px;margin-left:2px}
+.card .br{font-size:11px;border-top:1px solid var(--line-f);margin-top:8px;padding-top:6px}
+.card .br div{display:flex;justify-content:space-between}
+.card .br b{font-variant-numeric:tabular-nums;font-weight:700}
+.card .br .bb{color:var(--turquoise)} .card .br .lb2{color:var(--gold)}
+
+/* グラフ */
+.chart-wrap{width:100%}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:18px;font-size:12px;justify-content:flex-end;flex-wrap:wrap}
+.legend .k{display:inline-flex;align-items:center;gap:6px}
+
+/* テーブル */
+.tbl-toggle{width:100%;background:var(--white);border:none;border-top:1px solid var(--line-c);padding:14px 20px;font-family:var(--fb);font-size:13.5px;color:var(--blue);display:flex;justify-content:space-between;align-items:center;cursor:pointer;letter-spacing:.04em}
+.tbl-toggle:hover{background:var(--tint-blue)}
+.tbl-toggle .ic{width:1em;height:1em;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23005bac' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;transition:transform .25s}
+.tbl-toggle.open .ic{transform:rotate(180deg)}
+.tbl-box{display:none;max-height:380px;overflow:auto;border-top:1px solid var(--line-c)}
+.tbl-box.open{display:block}
+table.detail{width:100%;border-collapse:collapse;font-size:12px}
+table.detail th{position:sticky;top:0;background:var(--white);color:var(--blue);font-weight:500;font-size:11px;text-align:right;padding:9px 12px;border-bottom:1px solid var(--line-c);white-space:nowrap;letter-spacing:.04em}
+table.detail th:first-child{text-align:left}
+table.detail td{padding:7px 12px;border-bottom:1px solid var(--line-f);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.detail td:first-child{text-align:left;color:var(--blue);font-weight:700}
+table.detail td.bt{color:var(--turquoise);font-weight:700}
+table.detail td.lt{color:var(--gold);font-weight:700}
+table.detail td.tt{color:var(--blue);font-weight:700;background:var(--tint-tq)}
+table.detail tr:hover td{background:rgba(0,91,172,.03)}
+
+/* コラム */
+.column{border:1px solid var(--line-c);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 22px;margin-bottom:30px}
+.column h3{font-family:var(--fh);font-size:15px;font-weight:500;color:var(--blue);letter-spacing:.08em;margin-bottom:14px}
+.column .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:700px){.column .cols{grid-template-columns:1fr}}
+.column .cols h4{font-size:13px;color:var(--blue);font-weight:700;margin-bottom:4px;display:flex;align-items:baseline;gap:7px}
+.column .cols h4 .n{font-family:var(--fa);font-style:italic;font-size:15px;color:var(--turquoise)}
+.column .cols h4.g .n{color:var(--gold)}
+.column .cols p{font-size:12.5px;line-height:1.95}
+.column .cols .em-g{color:var(--gold);font-weight:700}
+.column .cols .em-t{color:var(--turquoise);font-weight:700}
+
+.disc{font-size:11px;color:rgba(102,102,102,.85);line-height:1.9;text-align:center;padding:0 10px}
+
+/* ツールバー */
+.toolbar{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--line-c);box-shadow:0 -2px 12px rgba(0,0,0,.05);padding:10px 16px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;z-index:50}
+.toolbar .mini{font-size:12.5px}
+.toolbar .mini b{color:var(--gold);font-size:19px;font-variant-numeric:tabular-nums}
+button.btn{border:none;border-radius:var(--radius);padding:11px 30px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:opacity .25s;letter-spacing:.04em}
+button.btn:hover{opacity:.85}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-line{background:var(--white);border:1px solid rgba(102,102,102,.35);color:var(--charcoal);font-weight:400}
+
+/* ===== 印刷（A4縦・お客様配布用） ===== */
+#printDoc{display:none}
+@media print{
+  @page{size:A4 portrait;margin:11mm}
+  body{font-size:9.5px;line-height:1.5}
+  #app{display:none !important}
+  #printDoc{display:block}
+  .pd-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--blue);padding-bottom:2mm;margin-bottom:3mm}
+  .pd-head .logo-lock img{height:8.5mm}
+  .pd-title{text-align:center}
+  .pd-title h1{font-family:var(--fh);color:var(--blue);font-size:15px;font-weight:500;letter-spacing:.14em}
+  .pd-title .sub{font-size:7.5px;letter-spacing:.18em}
+  .pd-meta{font-size:8.5px;text-align:right;line-height:1.5}
+  .pd-meta b{font-family:var(--fh);font-size:11.5px;color:var(--blue)}
+  .pd-sec-h{background:var(--blue);color:#fff;padding:.9mm 2.5mm;font-size:9.5px;letter-spacing:.08em;margin:3mm 0 1.5mm;border-radius:1px;display:flex;justify-content:space-between}
+  .pd-sec-h .en{font-family:var(--fa);font-style:italic}
+  .pd-cond{display:flex;flex-wrap:wrap;gap:0 5mm;font-size:8.6px;border:.5px solid var(--line-c);border-radius:1px;padding:1.5mm 2.5mm}
+  .pd-cond span b{color:var(--blue);font-variant-numeric:tabular-nums}
+  .pd-hero{border:1.4px solid var(--blue);border-radius:2px;padding:2mm 3mm;margin-top:2mm;display:flex;justify-content:space-between;align-items:center;break-inside:avoid}
+  .pd-hero .c{font-family:var(--fh);color:var(--blue);font-size:10px;letter-spacing:.08em}
+  .pd-hero .c small{display:block;font-family:var(--fb);font-size:7.6px;letter-spacing:0;color:var(--charcoal)}
+  .pd-hero .v{font-size:19px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+  .pd-hero .v .u{font-size:10px}
+  .pd-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:1.5mm;margin-top:2mm;break-inside:avoid}
+  .pd-card{border:.5px solid var(--line-c);border-left:1.2px solid var(--turquoise);border-radius:1px;padding:1.2mm 1.5mm}
+  .pd-card.gold{border-left-color:var(--gold)}
+  .pd-card.plain{border-left-color:rgba(102,102,102,.35)}
+  .pd-card .y{font-size:7.6px;color:var(--blue);font-weight:700}
+  .pd-card .a{font-size:11px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1.4}
+  .pd-card .a small{font-size:7px}
+  .pd-card .r{font-size:6.8px;border-top:.4px solid var(--line-f);margin-top:.6mm;padding-top:.5mm;line-height:1.5}
+  .pd-card .r div{display:flex;justify-content:space-between}
+  .pd-card .r .bb{color:var(--turquoise);font-weight:700}
+  .pd-card .r .ll{color:var(--gold);font-weight:700}
+  .pd-chart{margin-top:1.5mm;break-inside:avoid}
+  .pd-chart svg{width:100%;height:auto}
+  .pd-legend{display:flex;gap:4mm;justify-content:flex-end;font-size:7.6px;margin-bottom:.5mm}
+  .pd-legend .k{display:inline-flex;align-items:center;gap:1.2mm}
+  .pd-col{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:8.2px;line-height:1.7;margin-top:1.5mm;break-inside:avoid}
+  .pd-col h4{font-size:8.6px;color:var(--blue);font-weight:700;margin-bottom:.4mm}
+  .pd-col .eg{color:var(--gold);font-weight:700}
+  .pd-col .et{color:var(--turquoise);font-weight:700}
+  .pd-foot{margin-top:2.5mm;font-size:7.2px;color:rgba(102,102,102,.85);text-align:center;line-height:1.6}
+  /* 2ページ目：35年詳細 */
+  .pd-page2{break-before:page;padding-top:1mm}
+  .pd-tbls{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+  table.pdt{width:100%;border-collapse:collapse}
+  table.pdt th{background:var(--tint-blue);color:var(--blue);font-weight:700;font-size:7.4px;padding:.8mm 1.2mm;border-bottom:.5px solid var(--line-c);text-align:right;white-space:nowrap}
+  table.pdt th:first-child{text-align:left}
+  table.pdt td{font-size:7.6px;padding:.55mm 1.2mm;border-bottom:.35px solid var(--line-f);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.pdt td:first-child{text-align:left;color:var(--blue);font-weight:700}
+  table.pdt td.bt{color:var(--turquoise);font-weight:700}
+  table.pdt td.lt{color:var(--gold);font-weight:700}
+  table.pdt td.tt{color:var(--blue);font-weight:700;background:var(--tint-tq)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header class="app-header">
+  <!-- LOGO: イシンホーム沖縄店 公式ロゴ（base64埋め込み・オフライン動作） -->
+  <div class="logo-lock"><img src="data:image/png;base64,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" alt="イシンホーム沖縄店（株式会社沖愛ビルド）"></div>
+  <div class="en">Property Tax Simulation</div>
+  <h1>固定資産税シミュレーター</h1>
+  <div class="sub">建物は年々減価し、沖縄の土地は上昇していく。<br>その両方を35年分あわせて可視化し、住まいを持ったあとの税負担を先にお伝えします。</div>
+</header>
+
+<div class="wrap">
+
+  <div class="customer">
+    <div class="field"><label>お客様名</label><input id="custName" placeholder="例：石丸 郁紘"></div>
+    <div class="field"><label>作成日</label><input id="planDate" type="date"></div>
+    <div class="field"><label>担当</label><input id="staff" value="石丸"></div>
+  </div>
+
+  <!-- STEP 01 条件入力 -->
+  <section class="sec">
+    <div class="sec-head"><div><h2>ご計画の条件を入力</h2><div class="note">スライダーを動かすと、結果はその場で再計算されます</div></div><span class="step">01</span></div>
+    <div class="sec-body">
+      <div class="inputs">
+        <div>
+          <div class="field-row">
+            <span class="lb">建物本体価格<small>建物の評価額のもとになります</small></span>
+            <span class="val"><input type="number" id="building_cost" value="2800" min="500" max="10000"><span class="unit">万円</span></span>
+          </div>
+          <input type="range" id="building_cost_range" min="1000" max="6000" step="50" value="2800">
+        </div>
+        <div>
+          <div class="field-row">
+            <span class="lb">外構・付帯工事費<small>建物と一体で評価される部分</small></span>
+            <span class="val"><input type="number" id="exterior_cost" value="200" min="0" max="1000"><span class="unit">万円</span></span>
+          </div>
+          <input type="range" id="exterior_cost_range" min="0" max="500" step="10" value="200">
+        </div>
+        <div class="full">
+          <div class="field-row">
+            <span class="lb">土地の購入価格<small>沖縄の地価上昇を織り込んで試算します</small></span>
+            <span class="val"><input type="number" id="land_cost" value="1500" min="0" max="15000"><span class="unit">万円</span></span>
+          </div>
+          <input type="range" id="land_cost_range" min="0" max="8000" step="50" value="1500">
+        </div>
+        <div>
+          <div class="field-row">
+            <span class="lb">土地の面積<small>200平方メートル以下は軽減が手厚くなります</small></span>
+            <span class="val"><input type="number" id="land_area" value="165" min="10" max="1000"><span class="unit">平方メートル</span></span>
+          </div>
+          <input type="range" id="land_area_range" min="30" max="500" step="5" value="165">
+        </div>
+        <div>
+          <label class="chk">
+            <input type="checkbox" id="is_long_term" checked>
+            <span class="t"><b>長期優良住宅</b>で建てる<br>建物にかかる税が <b>5年間half（半額）</b>に。一般住宅は3年間です。</span>
+          </label>
+        </div>
+        <div class="full">
+          <div class="assump">
+            <b>試算の前提</b>　建物の評価額＝（建物本体＋外構）の約65％／土地の評価額＝購入価格の約70％／税率1.4％（標準）<br>
+            建物は35年かけて評価額が下がっていくものとして計算／土地は年7％の上昇率（沖縄の主要エリアの傾向）で推移すると仮定
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 02 結果 -->
+  <section class="sec">
+    <div class="sec-head"><div><h2>35年間にかかる固定資産税</h2><div class="note">節目となる年度の内訳</div></div><span class="step">02</span></div>
+    <div class="sec-body">
+      <div class="hero">
+        <div class="cap">35年間の納税総額（試算）</div>
+        <div class="v"><span id="grand_total_tax">--</span><span class="u">万円</span></div>
+        <div class="split">
+          <span class="k"><span class="sw b"></span>建物分 <b id="grand_building">--</b> 万円</span>
+          <span class="k"><span class="sw l"></span>土地分 <b id="grand_land">--</b> 万円</span>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- STEP 03 グラフ -->
+  <section class="sec">
+    <div class="sec-head"><div><h2>35年間の推移</h2><div class="note">減っていく建物分と、上がっていく土地分</div></div><span class="step">03</span></div>
+    <div class="sec-body">
+      <div class="legend" style="margin-bottom:14px">
+        <span class="k"><span class="sw b"></span>建物分の税額</span>
+        <span class="k"><span class="sw l"></span>土地分の税額</span>
+      </div>
+      <div class="chart-wrap" id="chartWrap"></div>
+    </div>
+  </section>
+
+  <!-- STEP 04 詳細テーブル -->
+  <section class="sec">
+    <div class="sec-head"><div><h2>年度別の詳細</h2><div class="note">35年分の評価額と税額</div></div><span class="step">04</span></div>
+    <button class="tbl-toggle" id="tblToggle"><span>35年間の年間詳細データを表示する</span><span class="ic"></span></button>
+    <div class="tbl-box" id="tblBox">
+      <table class="detail">
+        <thead><tr><th>経過年</th><th>建物評価額</th><th>建物の税額</th><th>土地評価額</th><th>土地の税額</th><th>合計納税額</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- コラム -->
+  <div class="column">
+    <h3>沖縄での資産計画と「長期優良住宅」の考え方</h3>
+    <div class="cols">
+      <div>
+        <h4 class="g"><span class="n">01</span>地価が上昇している沖縄の土地事情</h4>
+        <p>沖縄の主要エリアでは、近年<span class="em-g">平均して年7％前後の地価上昇</span>が続いています。資産価値が高まるのは喜ばしいことですが、土地の固定資産税もそれに比例して増えていきます。将来の家計まで見据えた資金計画が欠かせません。</p>
+      </div>
+      <div>
+        <h4><span class="n">02</span>建物の税は、時間とともに軽くなる</h4>
+        <p>建物は年数とともに評価額が下がり、税額も下がっていきます。さらに<span class="em-t">長期優良住宅なら5年間、建物分の税が半額</span>に（一般住宅は3年間）。上がっていく土地分の負担を、建物分の軽減がカバーしていく構図です。</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="disc">※本シミュレーターの数値は一定の前提に基づく試算であり、将来の税額を保証するものではありません。<br>
+  実際の税額・評価額・軽減措置の適用は、各自治体の家屋調査および算定方法に準拠します。<br>
+  株式会社沖愛ビルド（イシンホーム沖縄店）</p>
+</div>
+
+<div class="toolbar">
+  <span class="mini">35年総額 <b id="miniTotal">--</b> 万円</span>
+  <button class="btn btn-gold" onclick="doPrint()">印刷 / PDF（お客様配布用）</button>
+  <button class="btn btn-line" onclick="resetAll()">条件をリセット</button>
+</div>
+</div><!-- /#app -->
+
+<div id="printDoc"></div>
+
+<script>
+(function(){
+  "use strict";
+  const YEARS = 35;
+  const DEFAULTS = {building_cost:2800, exterior_cost:200, land_cost:1500, land_area:165, is_long_term:true};
+  const MILESTONES = [
+    {y:1,  tag:'軽減中',   cls:'tq',  card:''},
+    {y:3,  tag:'軽減中',   cls:'tq',  card:''},
+    {y:5,  tag:'軽減中',   cls:'tq',  card:''},
+    {y:6,  tag:'通常課税', cls:'gy',  card:'plain'},
+    {y:10, tag:'建物減価', cls:'tq',  card:''},
+    {y:20, tag:'土地上昇', cls:'gd',  card:'gold'},
+  ];
+  const $ = id => document.getElementById(id);
+  const num = v => (Number(v)||0);
+  const f1 = v => v.toFixed(1);
+  const cm = v => Math.round(v).toLocaleString('ja-JP');
+  let LAST = null;
+
+  /* ---------- 計算（元ロジックを厳密に踏襲） ---------- */
+  function simulate(){
+    const buildingCost = num($('building_cost').value);
+    const exteriorCost = num($('exterior_cost').value);
+    const landCost     = num($('land_cost').value);
+    const landArea     = num($('land_area').value);
+    const isLongTerm   = $('is_long_term').checked;
+
+    const initBuildingEval = (buildingCost + exteriorCost) * 0.65;  // 建物評価額＝約65%
+    const initLandEval     = landCost * 0.70;                        // 土地評価額＝約70%
+
+    const rows=[], bT=[], lT=[];
+    let grand=0, grandB=0, grandL=0;
+
+    for(let year=1; year<=YEARS; year++){
+      // 建物：35年で評価額がほぼゼロになるよう均等に減価
+      let bEval = initBuildingEval - (year-1) * ((initBuildingEval - 0.0001)/34);
+      if(bEval < 0.0001) bEval = 0.0001;
+      let bTax = bEval * 0.014;                       // 税率1.4%
+      const discountYears = isLongTerm ? 5 : 3;       // 長期優良5年 / 一般3年
+      if(year <= discountYears) bTax *= 0.5;
+
+      // 土地：年7%の複利上昇
+      const lEval = initLandEval * Math.pow(1.07, year-1);
+      // 住宅用地の特例：200平米以下 1/6、超過分 1/3
+      let landFactor = 1/6;
+      if(landArea > 200){
+        const under = 200/landArea, over = (landArea-200)/landArea;
+        landFactor = under*(1/6) + over*(1/3);
+      }
+      const lTax = (lEval * landFactor) * 0.014;
+
+      const total = bTax + lTax;
+      grand += total; grandB += bTax; grandL += lTax;
+      bT.push(+bTax.toFixed(2)); lT.push(+lTax.toFixed(2));
+      rows.push({year, bEval, bTax, lEval, lTax, total});
+    }
+    return {rows, bT, lT, grand, grandB, grandL, isLongTerm,
+            cond:{buildingCost, exteriorCost, landCost, landArea, isLongTerm}};
+  }
+
+  /* ---------- 積み上げ棒グラフ（自前SVG・オフライン動作） ---------- */
+  function chartSVG(d, opt){
+    opt = opt || {};
+    const W=900, H=opt.h||330, ml=54, mr=14, mt=14, mb=34;
+    const iw=W-ml-mr, ih=H-mt-mb;
+    const maxV = Math.max(...d.rows.map(r=>r.total), 0.1);
+    // Y軸の目盛りをきりのいい値に
+    const step = (m=>{const raw=m/4; const p=Math.pow(10,Math.floor(Math.log10(raw)));
+                      const c=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw); return c||p*10;})(maxV);
+    const top = Math.ceil(maxV/step)*step;
+    const y = v => mt + ih - (v/top)*ih;
+    const bw = iw/YEARS;
+    const barW = bw*0.62;
+
+    let g='';
+    for(let i=0;i<=top/step+0.001;i++){
+      const v=i*step, yy=y(v);
+      g+=`<line x1="${ml}" y1="${yy.toFixed(1)}" x2="${W-mr}" y2="${yy.toFixed(1)}" stroke="rgba(102,102,102,${i===0?'0.45':'0.13'})" stroke-width="1"/>`;
+      g+=`<text x="${ml-8}" y="${(yy+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#666666" font-family="Zen Kaku Gothic New, sans-serif">${v.toFixed(v<10?1:0)}</text>`;
+    }
+    g+=`<text x="${ml-8}" y="${mt-3}" text-anchor="end" font-size="9.5" fill="#666666" font-family="Zen Kaku Gothic New, sans-serif">万円</text>`;
+
+    let bars='';
+    d.rows.forEach((r,i)=>{
+      const x = ml + bw*i + (bw-barW)/2;
+      const yB = y(r.bTax), hB = (mt+ih) - yB;
+      const yTop = y(r.total), hL = yB - yTop;
+      bars += `<g><title>${r.year}年目　建物 ${f1(r.bTax)}万円 ／ 土地 ${f1(r.lTax)}万円 ／ 合計 ${f1(r.total)}万円</title>`
+           +  `<rect x="${x.toFixed(1)}" y="${yB.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(hB,0).toFixed(1)}" fill="#00afb2"/>`
+           +  `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(hL,0).toFixed(1)}" fill="#e8a113"/></g>`;
+      if(r.year===1 || r.year%5===0){
+        bars += `<text x="${(x+barW/2).toFixed(1)}" y="${mt+ih+15}" text-anchor="middle" font-size="10" fill="#666666" font-family="Zen Kaku Gothic New, sans-serif">${r.year}</text>`;
+      }
+    });
+    const xlab = `<text x="${W-mr}" y="${mt+ih+29}" text-anchor="end" font-size="9.5" fill="rgba(102,102,102,.8)" font-family="Zen Kaku Gothic New, sans-serif">経過年数（年）</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="35年間の固定資産税の推移">${g}${bars}${xlab}</svg>`;
+  }
+
+  /* ---------- 画面の描画 ---------- */
+  function render(){
+    const d = simulate(); LAST = d;
+    $('grand_total_tax').textContent = cm(d.grand);
+    $('miniTotal').textContent = cm(d.grand);
+    $('grand_building').textContent = cm(d.grandB);
+    $('grand_land').textContent = cm(d.grandL);
+
+    $('cards').innerHTML = MILESTONES.map(m=>{
+      const r = d.rows[m.y-1];
+      let tag=m.tag, cls=m.cls, card=m.card;
+      if(m.y===5 && !d.isLongTerm){ tag='通常課税'; cls='gy'; card='plain'; }
+      if(m.y===5 && d.isLongTerm){ tag='軽減中（5年半額）'; }
+      if(m.y===3 && !d.isLongTerm){ tag='軽減中（3年半額）'; }
+      return `<div class="card ${card}">
+        <div class="ch"><span class="yr">${m.y}年度目</span><span class="tag ${cls}">${tag}</span></div>
+        <div class="amt">${f1(r.total)}<small>万円</small></div>
+        <div class="br">
+          <div><span>建物分</span><b class="bb">${f1(r.bTax)}万円</b></div>
+          <div><span>土地分</span><b class="lb2">${f1(r.lTax)}万円</b></div>
+        </div></div>`;
+    }).join('');
+
+    $('chartWrap').innerHTML = chartSVG(d);
+
+    $('tbody').innerHTML = d.rows.map(r=>`<tr>
+      <td>${r.year}年目</td>
+      <td>${f1(r.bEval)}万円</td>
+      <td class="bt">${f1(r.bTax)}万円</td>
+      <td>${f1(r.lEval)}万円</td>
+      <td class="lt">${f1(r.lTax)}万円</td>
+      <td class="tt">${f1(r.total)}万円</td></tr>`).join('');
+  }
+
+  /* ---------- 印刷（A4縦・2ページ構成） ---------- */
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function buildPrint(){
+    const d = LAST || simulate();
+    const c = d.cond;
+    const logo = document.querySelector('#app .logo-lock').outerHTML;
+    const name = $('custName').value.trim();
+    const date = ($('planDate').value||'').replaceAll('-','/');
+    const staff = $('staff').value.trim();
+
+    const cards = MILESTONES.map(m=>{
+      const r=d.rows[m.y-1];
+      let card=m.card;
+      if(m.y===5 && !d.isLongTerm) card='plain';
+      return `<div class="pd-card ${card}">
+        <div class="y">${m.y}年度目</div>
+        <div class="a">${f1(r.total)}<small>万円</small></div>
+        <div class="r"><div><span>建物</span><span class="bb">${f1(r.bTax)}</span></div>
+        <div><span>土地</span><span class="ll">${f1(r.lTax)}</span></div></div></div>`;
+    }).join('');
+
+    const half = 18;
+    const mkTbl = rows => `<table class="pdt"><thead><tr><th>経過年</th><th>建物評価額</th><th>建物税</th><th>土地評価額</th><th>土地税</th><th>合計</th></tr></thead><tbody>${
+      rows.map(r=>`<tr><td>${r.year}年</td><td>${f1(r.bEval)}</td><td class="bt">${f1(r.bTax)}</td><td>${f1(r.lEval)}</td><td class="lt">${f1(r.lTax)}</td><td class="tt">${f1(r.total)}</td></tr>`).join('')
+    }</tbody></table>`;
+
+    $('printDoc').innerHTML = `
+    <div class="pd-head">
+      ${logo}
+      <div class="pd-title"><h1>固定資産税シミュレーション</h1><div class="sub">PROPERTY TAX SIMULATION — 株式会社沖愛ビルド</div></div>
+      <div class="pd-meta"><b>${esc(name)||'　'} 様</b><br>作成日：${date}　担当：${esc(staff)||'—'}</div>
+    </div>
+
+    <div class="pd-sec-h"><span>1. 試算の条件</span><span class="en">Conditions</span></div>
+    <div class="pd-cond">
+      <span>建物本体：<b>${cm(c.buildingCost)}万円</b></span>
+      <span>外構・付帯：<b>${cm(c.exteriorCost)}万円</b></span>
+      <span>土地価格：<b>${cm(c.landCost)}万円</b></span>
+      <span>土地面積：<b>${cm(c.landArea)}平方メートル</b></span>
+      <span>住宅の種別：<b>${c.isLongTerm?'長期優良住宅（建物税が5年間半額）':'一般住宅（建物税が3年間半額）'}</b></span>
+    </div>
+
+    <div class="pd-sec-h"><span>2. 35年間にかかる固定資産税（試算）</span><span class="en">Result</span></div>
+    <div class="pd-hero">
+      <span class="c">35年間の納税総額<small>建物分 ${cm(d.grandB)}万円 ／ 土地分 ${cm(d.grandL)}万円</small></span>
+      <span class="v">${cm(d.grand)}<span class="u"> 万円</span></span>
+    </div>
+    <div class="pd-cards">${cards}</div>
+
+    <div class="pd-sec-h"><span>3. 35年間の推移</span><span class="en">Trend</span></div>
+    <div class="pd-legend">
+      <span class="k"><span class="sw b" style="width:2.4mm;height:2.4mm;background:#00afb2;border-radius:.5mm"></span>建物分の税額</span>
+      <span class="k"><span class="sw l" style="width:2.4mm;height:2.4mm;background:#e8a113;border-radius:.5mm"></span>土地分の税額</span>
+    </div>
+    <div class="pd-chart">${chartSVG(d,{h:250})}</div>
+
+    <div class="pd-col">
+      <div><h4>地価が上昇している沖縄の土地事情</h4>
+      <p>沖縄の主要エリアでは<span class="eg">年7％前後の地価上昇</span>が続いており、土地分の税額も年々増えていきます。将来の家計まで見据えた資金計画が欠かせません。</p></div>
+      <div><h4>建物の税は、時間とともに軽くなる</h4>
+      <p>建物は評価額が下がるにつれ税額も下がります。<span class="et">長期優良住宅なら5年間、建物分の税が半額</span>に（一般住宅は3年間）。上がる土地分を、軽くなる建物分がカバーしていく構図です。</p></div>
+    </div>
+
+    <div class="pd-foot">※本試算は一定の前提（建物評価額＝建物本体と外構の約65％／土地評価額＝購入価格の約70％／税率1.4％／土地の上昇率 年7％）に基づく目安であり、将来の税額を保証するものではありません。<br>
+    実際の税額・評価額・軽減措置の適用は、各自治体の家屋調査および算定方法に準拠します。　株式会社沖愛ビルド（イシンホーム沖縄店）</div>
+
+    <div class="pd-page2">
+      <div class="pd-sec-h"><span>4. 年度別の詳細（35年間・単位：万円）</span><span class="en">Detail</span></div>
+      <div class="pd-tbls">${mkTbl(d.rows.slice(0,half))}${mkTbl(d.rows.slice(half))}</div>
+      <div class="pd-foot">※金額は万円単位（小数第1位まで）。建物評価額・土地評価額は各年度の課税のもとになる評価額の試算値です。</div>
+    </div>`;
+  }
+  window.doPrint = function(){ buildPrint(); window.print(); };
+  window.addEventListener('beforeprint', buildPrint);
+
+  window.resetAll = function(){
+    Object.entries(DEFAULTS).forEach(([id,v])=>{
+      const el=$(id); if(!el) return;
+      if(el.type==='checkbox') el.checked=v; else { el.value=v; const r=$(id+'_range'); if(r) r.value=v; }
+    });
+    render();
+  };
+
+  /* ---------- 初期化 ---------- */
+  function bind(id){
+    const inp=$(id), rng=$(id+'_range');
+    if(!inp||!rng) return;
+    inp.addEventListener('input', ()=>{ rng.value = num(inp.value); render(); });
+    rng.addEventListener('input', ()=>{ inp.value = rng.value; render(); });
+  }
+  function init(){
+    ['building_cost','exterior_cost','land_cost','land_area'].forEach(bind);
+    $('is_long_term').addEventListener('change', render);
+    const tb=$('tblToggle'), bx=$('tblBox');
+    tb.addEventListener('click', ()=>{ bx.classList.toggle('open'); tb.classList.toggle('open');
+      tb.querySelector('span').textContent = bx.classList.contains('open') ? '詳細データを閉じる' : '35年間の年間詳細データを表示する'; });
+    $('planDate').valueAsDate = new Date();
+    render();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
